@@ -11,6 +11,9 @@ test('the release manifest points at runnable entries and translated resources',
   assert.equal(manifest.specVersion, '0.1');
   assert.equal(manifest.minHostVersion, '0.1.0');
   assert.equal(Object.hasOwn(manifest, 'source'), false);
+  for (const slot of manifest.ui.slots) {
+    assert.deepEqual(Object.keys(slot).sort(), ['component', 'id', 'name', 'slot']);
+  }
   for (const name of [manifest.runtime.path, manifest.settings, ...manifest.ui.components.map(c=>c.path),
     ...Object.values(manifest.locales)]) {
     assert.ok((await readFile(new URL(name, root))).length, name);

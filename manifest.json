@@ -27,14 +27,12 @@
       {
         "id": "suggestions",
         "name": "行动建议",
-        "description": "在正文末尾显示建议并注册 /suggest 命令",
         "slot": "story.after",
         "component": "ActionSuggestions"
       },
       {
         "id": "predictions",
         "name": "输入预测",
-        "description": "显示输入预测。关闭此组件只会隐藏候选，可在插件设置中停止生成。",
         "slot": "floating",
         "component": "ComposerPredictions"
       }
