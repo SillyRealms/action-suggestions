@@ -2,11 +2,15 @@
 
 SillyRealms 插件 `sillyrealms/action-suggestions`。使用 `/suggest` 生成多条候选行动。打开插件设置中的输入预测后，主线成功结束时可生成一条预测，按 Tab 或空格接受。预测可能额外调用付费模型。关闭输入预测可停止后续生成，仅隐藏组件不会停止请求。
 
-## 安装和交付
+## 从 GitHub 安装
 
-仓库根目录包含可直接安装的清单、组件和运行脚本。要求 SR 版本至少为 `0.1.0`，插件协议为 `"0.1"`。已随 SR 发行的同 ID 插件由宿主更新，不能通过 GitHub 或 ZIP 覆盖。未内置该 ID 的宿主可以从正式 Release 安装。
+要求 SR 版本至少为 `0.1.0`，插件协议为 `"0.1"`。在支持 GitHub 安装的 SR 中打开「插件」→「安装插件」，粘贴以下仓库地址，核对来源、版本和风险提示后确认安装。
 
-发布时更新 `manifest.json` 的 `version`，将相同提交标记为 `v<version>` 并创建正式 GitHub Release。首版为 `v0.0.1`。插件 ID、设置地址和存储键保持不变。离线包可在已提交的版本执行 `git archive --format=zip -o action-suggestions.zip HEAD`，保留 `licenses/` 下的许可文件。
+```text
+https://github.com/SillyRealms/action-suggestions
+```
+
+安装后来源显示为「GitHub」，可在插件详情中停用、更新或卸载。若仍显示「内置」，请先升级到已移除内置副本的 SR 并重启。旧版设置按原插件 ID 保留，重新安装后可继续使用。之前开启过输入预测的用户请确认是否仍需要额外的模型调用。
 
 ## 开发与测试
 
@@ -17,8 +21,8 @@ node tools/prepare.mjs --check
 node --test tests/*.test.mjs
 ```
 
-## 同步到 SR 内置发行
+## 发布与离线安装
 
-在已验证的版本运行 `node tools/export.mjs <新目录>`。目标目录须不存在。导出只包含运行所需文件与许可，为 SR 的发行打包工具添加文件名后缀 `.txt`。导出过程不会修改其他仓库。
+更新 `manifest.json` 的 `version`，将通过测试的提交标记为 `v<version>` 并创建正式 GitHub Release。SR 根据标签定位提交，读取根清单和源码归档。`.gitattributes` 排除开发文件并保留第三方许可。
 
-审核导出结果后整目录同步到 SR 的 `distribution/sources/actions/`，同步更新 `distribution/manifest.json` 中的版本和包名。在 SR 根目录运行 `pnpm build`、`pnpm test:stage` 和 `pnpm test:release`，核验与宿主的集成和发行输入。插件的独立开发与测试不依赖本机的 SR 目录。
+执行 `git archive --format=zip -o action-suggestions.zip HEAD` 可生成离线包。要检查打包内容，可用 `node tools/export.mjs <新目录>` 导出运行文件与许可。通过 ZIP 安装的插件标为「本地」，需手动更新。

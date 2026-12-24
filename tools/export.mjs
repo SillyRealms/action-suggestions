@@ -3,7 +3,7 @@ import {copyFile, lstat, mkdir, readdir} from 'node:fs/promises';
 import {constants} from 'node:fs';
 import {dirname, join, relative, resolve} from 'node:path';
 
-// SR stores executable distribution inputs as text. Keep the plugin itself directly installable.
+// Keep the same paths as the GitHub archive and the plugin manifest.
 const root = resolve(import.meta.dirname, '..');
 if (process.argv.length !== 3) throw Error('Usage: node tools/export.mjs <new-directory>');
 const dest = resolve(process.argv[2]);
@@ -23,7 +23,7 @@ await mkdir(dest);
 for (const name of files.sort()) {
   const from = join(root, name);
   if (!(await lstat(from)).isFile()) throw Error('Invalid plugin file: ' + name);
-  const to = join(dest, /\.(?:c?js|tsx)$/.test(name) ? name + '.txt' : name);
+  const to = join(dest, name);
   await mkdir(dirname(to), {recursive:true});
   await copyFile(from, to, constants.COPYFILE_EXCL);
 }

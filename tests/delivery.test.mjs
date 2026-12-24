@@ -30,9 +30,11 @@ test('export keeps only package inputs, preserves bytes and refuses to overwrite
   for (const item of await readdir(target, {recursive:true, withFileTypes:true})) {
     if (!item.isFile()) continue;
     const dest = join(item.parentPath, item.name);
-    const name = dest.slice(target.length+1).replace(/(\.(?:c?js|tsx))\.txt$/, '$1');
+    const name = dest.slice(target.length+1);
     assert.deepEqual(await readFile(dest), await readFile(new URL(name, root)));
   }
-  assert.deepEqual(await readFile(join(target, 'runtime/main.js.txt')), await readFile(new URL('runtime/main.js', root)));
+  for (const path of [manifest.runtime.path, manifest.settings, ...manifest.ui.components.map(c=>c.path)]) {
+    assert.deepEqual(await readFile(join(target, path)), await readFile(new URL(path, root)));
+  }
   assert.notEqual(run().status, 0);
 });
