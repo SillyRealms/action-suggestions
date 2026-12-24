@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import {mkdtemp, readFile, readdir, rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join, resolve} from 'node:path';
+import {test} from 'node:test';
+import {manifest, root} from './fixtures.mjs';
+
+test('the release manifest points at runnable entries and translated resources', async () => {
+  assert.equal(manifest.id, 'sillyrealms/action-suggestions');
+  assert.equal(manifest.specVersion, '0.1');
+  assert.equal(manifest.minHostVersion, '0.1.0');
+  assert.equal(Object.hasOwn(manifest, 'source'), false);
+  for (const name of [manifest.runtime.path, manifest.settings, ...manifest.ui.components.map(c=>c.path),
+    ...Object.values(manifest.locales)]) {
+    assert.ok((await readFile(new URL(name, root))).length, name);
+  }
+});
+
+test('export keeps only package inputs, preserves bytes and refuses to overwrite an existing directory', async t => {
+  const temp = await mkdtemp(join(tmpdir(), 'sr-actions-'));
+  t.after(() => rm(temp, {recursive:true, force:true}));
+  const target = join(temp, 'snapshot');
+  const run = () => spawnSync(process.execPath, [resolve(import.meta.dirname, '../tools/export.mjs'), target],
+    {cwd:temp, encoding:'utf8'});
+  const result = run();
+  assert.equal(result.status, 0, result.stderr);
+  const entries = (await readdir(target)).sort();
+  assert.deepEqual(entries, ['components','defaults.json','licenses','locales','manifest.json','messages.json','runtime']);
+  for (const item of await readdir(target, {recursive:true, withFileTypes:true})) {
+    if (!item.isFile()) continue;
+    const dest = join(item.parentPath, item.name);
+    const name = dest.slice(target.length+1).replace(/(\.(?:c?js|tsx))\.txt$/, '$1');
+    assert.deepEqual(await readFile(dest), await readFile(new URL(name, root)));
+  }
+  assert.deepEqual(await readFile(join(target, 'runtime/main.js.txt')), await readFile(new URL('runtime/main.js', root)));
+  assert.notEqual(run().status, 0);
+});
