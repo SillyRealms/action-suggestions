@@ -1,7 +1,7 @@
 {
   "specVersion": "0.1",
   "id": "sillyrealms/action-suggestions",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "minHostVersion": "0.1.0",
   "locales": {"en": "locales/en.json", "ja": "locales/ja.json"},
   "name": "行动建议",
