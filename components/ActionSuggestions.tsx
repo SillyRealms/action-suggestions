@@ -1,5 +1,5 @@
 import React, {useLayoutEffect, useRef, useState} from 'react';
-import {useSRAgent, useSRCommand, useSRLocale, useSRPlugin, useSRSession} from '@sillyrealms/sdk';
+import {useSRAgent, useSRCommand, useSRLocale, useSRPlugin, useSRSession, useSRUI} from '@sillyrealms/sdk';
 import messages from '../messages.json';
 import promptParts from './promptParts';
 import manualSuggestions from './manualSuggestions.js';
@@ -105,6 +105,7 @@ const styles = `
 export default function ActionSuggestions() {
   const session = useSRSession(), {pluginData} = useSRPlugin();
   const agent = useSRAgent();
+  const ui = useSRUI();
   const source = generation.source(session);
   const copy = messages[useSRLocale()];
   const currentCopy = useRef(copy);
@@ -164,6 +165,7 @@ export default function ActionSuggestions() {
     color:'#0F766E',
     disabledReason,
     execute({rawArgs, signal, agent, session}) {
+      ui.reveal('suggestions');
       return generate(rawArgs, session, agent, signal);
     },
   });

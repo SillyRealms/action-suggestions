@@ -9,6 +9,7 @@ import {manifest, root} from './fixtures.mjs';
 test('the release manifest points at runnable entries and translated resources', async () => {
   assert.equal(manifest.id, 'sillyrealms/action-suggestions');
   assert.equal(manifest.specVersion, '0.1');
+  assert.equal(manifest.license, 'Apache-2.0');
   assert.equal(manifest.minHostVersion, '0.1.0');
   assert.equal(Object.hasOwn(manifest, 'source'), false);
   for (const slot of manifest.ui.slots) {
@@ -29,7 +30,7 @@ test('export keeps only package inputs, preserves bytes and refuses to overwrite
   const result = run();
   assert.equal(result.status, 0, result.stderr);
   const entries = (await readdir(target)).sort();
-  assert.deepEqual(entries, ['components','defaults.json','licenses','locales','manifest.json','messages.json','runtime']);
+  assert.deepEqual(entries, ['LICENSE','components','defaults.json','licenses','locales','manifest.json','messages.json','runtime']);
   for (const item of await readdir(target, {recursive:true, withFileTypes:true})) {
     if (!item.isFile()) continue;
     const dest = join(item.parentPath, item.name);

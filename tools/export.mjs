@@ -9,7 +9,7 @@ if (process.argv.length !== 3) throw Error('Usage: node tools/export.mjs <new-di
 const dest = resolve(process.argv[2]);
 execFileSync(process.execPath, [join(root, 'tools/prepare.mjs'), '--check'], {stdio:'inherit'});
 
-const files = ['manifest.json', 'defaults.json', 'messages.json'];
+const files = ['LICENSE', 'manifest.json', 'defaults.json', 'messages.json'];
 for (const folder of ['components', 'runtime', 'locales', 'licenses']) {
   const dir = join(root, folder);
   if (!(await lstat(dir)).isDirectory()) throw Error('Invalid plugin directory: ' + folder);
