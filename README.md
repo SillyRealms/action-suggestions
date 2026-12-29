@@ -4,13 +4,15 @@ SillyRealms 插件 `sillyrealms/action-suggestions`。手动提交 `/suggest` �
 
 ## 从 GitHub 安装
 
-要求 SR 版本至少为 `0.1.0` 且支持 `useSRUI().reveal`，插件协议为 `"0.1"`。在支持 GitHub 安装的 SR 中打开「插件」→「安装插件」，粘贴以下仓库地址，核对来源、版本和风险提示后确认安装。
+要求 SR 支持插件协议 `0.2`、Agent Definition `1.1` 和 `useSRUI().reveal`。在支持 GitHub 安装的 SR 中打开「插件」→「安装插件」，粘贴以下仓库地址，核对来源、版本和风险提示后确认安装。
 
 ```text
 https://github.com/SillyRealms/action-suggestions
 ```
 
-安装后来源显示为「GitHub」，可在插件详情中停用、更新或卸载。若仍显示「内置」，请先升级到已移除内置副本的 SR 并重启。旧版设置按原插件 ID 保留，重新安装后可继续使用。之前开启过输入预测的用户请确认是否仍需要额外的模型调用。
+安装后在插件详情中手动启用。可随时停用、更新或卸载。无需把插件添加到叙事预设。
+
+手动生成建议时，包内 `sillyrealms/action-suggestions#suggestions` 读取主线对话，不装载世界能力或其他插件。上下文上限为 32768 Token，输出上限为 512 Token。它不会安装到用户预设库。点击发送会使用输入框当前选中的叙事预设。切换预设、模型、思考等级或主线轮次后，过期建议不再展示。
 
 ## 开发与测试
 

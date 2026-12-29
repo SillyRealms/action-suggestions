@@ -1,5 +1,5 @@
 export default function composerPrediction({sessionId, events, runData, readSettings, validate, offer}) {
-  const provider = 'sillyrealms/action-suggestions';
+  const provider = {providerType:'plugin', providerId:'sillyrealms/action-suggestions'};
   const event = 'prediction.ready';
   let current, withdraw, pending;
   let idle = false;
@@ -50,14 +50,15 @@ export default function composerPrediction({sessionId, events, runData, readSett
 
   const offReady = events.subscribe({provider, events:[event]}, notice => {
     const {data} = notice;
-    if (notice.provider !== provider || notice.event !== event || !current?.runId ||
+    if (notice.provider?.providerType !== provider.providerType || notice.provider.providerId !== provider.providerId ||
+        notice.event !== event || !current?.runId ||
         data.sessionId !== sessionId || data.threadId !== 'main' || data.runId !== current.runId) return;
     accept(data.payload?.version, data.payload?.text);
   });
 
   const offTurns = events.subscribe(['run.created','run.deleted'], notice => {
     const {data} = notice;
-    if (notice.provider !== 'platform' || data.sessionId !== sessionId || data.threadId !== 'main') return;
+    if (notice.provider !== null || data.sessionId !== sessionId || data.threadId !== 'main') return;
     if (notice.event === 'run.created' && data.runId !== current?.runId) {
       // The result can arrive before React observes the new main run.
       idle = false;

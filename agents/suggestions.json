@@ -1,0 +1,18 @@
+{
+  "specVersion": "1.1",
+  "id": "suggestions",
+  "name": "行动建议",
+  "useWorld": false,
+  "plugins": [],
+  "instructions": [
+    {
+      "id": "main",
+      "content": "Suggest possible player actions based on recent dialogue. Follow the player's request for the number and language of suggestions. Return only a JSON array of single-line strings.",
+      "enabled": true
+    }
+  ],
+  "context": {
+    "maxContextTokens": 32768,
+    "maxOutputTokens": 512
+  }
+}

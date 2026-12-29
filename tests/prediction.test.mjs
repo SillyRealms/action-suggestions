@@ -4,7 +4,7 @@ import {setImmediate} from 'node:timers/promises';
 import {defaults, fixture, input, loadHook, manifest, ready, read} from './fixtures.mjs';
 
 test('published script declares only the completion hook', async () => {
-  assert.equal(manifest.specVersion, "0.1");
+  assert.equal(manifest.specVersion, "0.2");
   assert.deepEqual(manifest.runtime, {entry:'quickjs', path:'runtime/main.js', hooks:['run.completed']});
   assert.equal(typeof await loadHook(), 'function');
 });

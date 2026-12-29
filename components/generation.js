@@ -1,15 +1,15 @@
-// Only fields that can change model input invalidate a generation.
+// A change of narrative target also invalidates pending suggestions and their send action.
 function source(session) {
   const config = session?.runtimeConfig;
   if (session?.status !== 'idle' || !session.latestRunId || !session.effectiveAgentId || !config.apiModelConfigId) return null;
   return JSON.stringify([session.latestRunId, session.effectiveAgentId, config.apiModelConfigId, config.thinkingLevel]);
 }
 
-async function generate(agent, agentId, input, maxOutputTokens, signal) {
+async function generate(agent, agentId, input, signal) {
   signal.throwIfAborted();
   if (typeof input !== 'string' || !input.trim() || input.length > 100000) throw Error('INVALID_TEXT');
   const result = await agent.execute({
-    agentId, threadId: 'main', tools: [], input, options: {maxOutputTokens},
+    agentId, threadId: 'main', input,
   }, {signal});
   signal.throwIfAborted();
   return result.finishReason === 'stop' ? result.text : null;

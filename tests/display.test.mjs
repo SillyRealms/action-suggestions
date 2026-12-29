@@ -5,7 +5,7 @@ import {component, fixture, input, loadHook, manifest, ready} from './fixtures.m
 
 const watch = await component('composerPrediction');
 const validate = await component('predictionText');
-const provider = manifest.id;
+const provider = {providerType:'plugin', providerId:manifest.id};
 function view(state) {
   const offers = [], reads = [], listeners = new Set();
   let text, reader, settingsReads = 0;
@@ -80,8 +80,8 @@ test('ignores unrelated notices, coalesces versions and prevents stale reads fro
   state.row = pending.promise;
   const close = page.mount();
   await setImmediate();
-  page.emit({},'demo/other');
-  page.emit({},'world','state.changed');
+  page.emit({}, {...provider,providerId:'demo/other'});
+  page.emit({}, {...provider,providerType:'world'});
   page.emit({},provider,'other');
   for (const data of [{threadId:'b'},{runId:'r2'},{sessionId:'s2'},{payload:{version:0}},{payload:{version:1.5}}]) page.emit(data);
   await setImmediate();
@@ -193,7 +193,7 @@ test('uses live text without querying on ordinary turns, including a result befo
   const settingsReads = page.settingsReads;
   page.update('r1','generating');
   assert.equal(page.text,undefined);
-  page.emit({runId:'r2'},'platform','run.created');
+  page.emit({runId:'r2'},null,'run.created');
   page.emit({runId:'r2',payload:{version:1,text:'下一步'}});
   page.update('r2','generating');
   assert.equal(page.text,undefined);
@@ -226,8 +226,8 @@ test('restores the retained run once after tail deletion regardless of event ord
     page.emit({runId:'r2'});
     state.row = ready('恢复的第一轮');
     if (!eventFirst) page.update('r1','idle');
-    page.emit({deletedRunId:'r2',latestRunId:'r1'},'platform','run.deleted');
-    page.emit({deletedRunId:'r2',latestRunId:'r1'},'platform','run.deleted');
+    page.emit({deletedRunId:'r2',latestRunId:'r1'},null,'run.deleted');
+    page.emit({deletedRunId:'r2',latestRunId:'r1'},null,'run.deleted');
     page.update('r1','idle');
     await setImmediate();
     assert.equal(page.text,'恢复的第一轮');

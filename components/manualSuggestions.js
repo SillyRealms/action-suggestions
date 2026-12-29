@@ -2,13 +2,13 @@
 export default function manualSuggestions(runData, runId, config, normalize) {
   const address = {threadId:'main', runId, key:'actionSuggestions'};
   const {agentId, apiModelConfigId, thinkingLevel = null} = config;
-  const origin = {schemaVersion:1, agentId, apiModelConfigId, thinkingLevel};
+  const origin = {schemaVersion:2, agentId, apiModelConfigId, thinkingLevel};
   let baseline;
 
   function decode(row) {
     const value = row?.value;
     const version = row?.version ?? 0;
-    if (value?.schemaVersion > 1) return {version, items:[], error:'newerSuggestions'};
+    if (value?.schemaVersion > origin.schemaVersion) return {version, items:[], error:'newerSuggestions'};
     if (!value || Object.keys(origin).some(key => value[key] !== origin[key])) return {version, items:[]};
     try {
       return {version, items:normalize(value.items)};

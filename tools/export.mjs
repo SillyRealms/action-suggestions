@@ -10,7 +10,7 @@ const dest = resolve(process.argv[2]);
 execFileSync(process.execPath, [join(root, 'tools/prepare.mjs'), '--check'], {stdio:'inherit'});
 
 const files = ['LICENSE', 'manifest.json', 'defaults.json', 'messages.json'];
-for (const folder of ['components', 'runtime', 'locales', 'licenses']) {
+for (const folder of ['agents', 'components', 'runtime', 'locales', 'licenses']) {
   const dir = join(root, folder);
   if (!(await lstat(dir)).isDirectory()) throw Error('Invalid plugin directory: ' + folder);
   for (const entry of await readdir(dir, {recursive:true, withFileTypes:true})) {

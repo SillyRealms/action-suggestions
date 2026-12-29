@@ -170,9 +170,9 @@ export default function ActionSuggestions() {
     },
   });
   async function generate(rawArgs:string, current:typeof session, requestAgent:typeof agent, signal?:AbortSignal) {
-    const agentId = current?.effectiveAgentId;
+    const agentId = 'sillyrealms/action-suggestions#suggestions';
     const target = storage.current;
-    if (!target || !agentId || !source || generation.source(current) !== source || active.current || sendLock.current) return;
+    if (!target || !source || generation.source(current) !== source || active.current || sendLock.current) return;
     const request = new AbortController();
     active.current = request;
     const lifetime = signal ? AbortSignal.any([request.signal,signal]) : request.signal;
@@ -192,7 +192,7 @@ export default function ActionSuggestions() {
         input += text;
       }
       if (!input.trim()) throw Error(currentCopy.current.emptyPrompt);
-      const result = await generation.generate(requestAgent, agentId, input, 512, lifetime);
+      const result = await generation.generate(requestAgent, agentId, input, lifetime);
       if (!valid()) return;
       if (result === null) throw Error(currentCopy.current.incomplete);
       const suggestions = generation.suggestions(result,currentCopy.current.invalidResult);
@@ -217,7 +217,8 @@ export default function ActionSuggestions() {
     return source && shown.current === source && !sendLock.current && !active.current;
   }
   async function send(text:string) {
-    if (!available()) return;
+    const agentId = session.effectiveAgentId;
+    if (!agentId || !available()) return;
     sendLock.current=true; setSending(true); setError(null);
     function accepted() {
       if (shown.current !== source) return;
@@ -225,7 +226,7 @@ export default function ActionSuggestions() {
       setItems([]);
     }
     try {
-      await agent.run({threadId:'main',input:text}, {onAccepted:accepted});
+      await agent.run({agentId,threadId:'main',input:text}, {onAccepted:accepted});
       accepted();
     } catch {
       if (shown.current === source) setError('sendFailed');
