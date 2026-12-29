@@ -1,8 +1,8 @@
 {
-  "specVersion": "0.2",
+  "specVersion": "0.3",
   "license": "Apache-2.0",
   "id": "sillyrealms/action-suggestions",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "minHostVersion": "0.1.0",
   "locales": {"en": "locales/en.json", "ja": "locales/ja.json"},
   "name": "行动建议",
@@ -14,7 +14,7 @@
   "runtime": {
     "entry": "quickjs",
     "path": "runtime/main.js",
-    "hooks": ["run.completed"]
+    "hooks": ["runCompleted"]
   },
   "ui": {
     "components": [

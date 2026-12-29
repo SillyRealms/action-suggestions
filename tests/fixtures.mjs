@@ -19,7 +19,7 @@ export async function component(name) {
 export async function loadHook() {
   const source = await read(manifest.runtime.path);
   const entry = runInNewContext('"use strict";(\n' + source + '\n)');
-  return entry.hooks['run.completed'];
+  return entry.hooks['runCompleted'];
 }
 
 export const input = {mode:'run', threadId:'main', sessionId:'s1', runId:'r1', agentId:'story',

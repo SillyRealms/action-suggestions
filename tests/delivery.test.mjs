@@ -8,7 +8,7 @@ import {manifest, root} from './fixtures.mjs';
 
 test('the release manifest points at runnable entries and translated resources', async () => {
   assert.equal(manifest.id, 'sillyrealms/action-suggestions');
-  assert.equal(manifest.specVersion, '0.2');
+  assert.equal(manifest.specVersion, '0.3');
   assert.equal(manifest.license, 'Apache-2.0');
   assert.equal(manifest.minHostVersion, '0.1.0');
   assert.equal(Object.hasOwn(manifest, 'source'), false);

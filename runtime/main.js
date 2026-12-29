@@ -40,5 +40,5 @@
     }
   }
 
-  return {hooks:{'run.completed':predict}};
+  return {hooks:{'runCompleted':predict}};
 })()
