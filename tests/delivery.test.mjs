@@ -8,7 +8,10 @@ import {manifest, root} from './fixtures.mjs';
 
 test('the release manifest points at runnable entries and translated resources', async () => {
   assert.equal(manifest.id, 'sillyrealms/action-suggestions');
-  assert.equal(manifest.specVersion, '0.3');
+  assert.equal(manifest.specVersion, '0.4');
+  assert.deepEqual(manifest.pages, {settings:'components/Setting.tsx'});
+  assert.equal(Object.hasOwn(manifest,'settings'), false);
+  assert.equal(manifest.pinned, undefined);
   assert.equal(manifest.license, 'Apache-2.0');
   assert.equal(manifest.minHostVersion, '0.1.0');
   assert.equal(Object.hasOwn(manifest, 'source'), false);
@@ -22,7 +25,7 @@ test('the release manifest points at runnable entries and translated resources',
   for (const slot of manifest.ui.slots) {
     assert.deepEqual(Object.keys(slot).sort(), ['component', 'id', 'name', 'slot']);
   }
-  for (const name of [manifest.runtime.path, manifest.agents[0].path, manifest.settings, ...manifest.ui.components.map(c=>c.path),
+  for (const name of [manifest.runtime.path, manifest.agents[0].path, manifest.pages.settings, ...manifest.ui.components.map(c=>c.path),
     ...Object.values(manifest.locales)]) {
     assert.ok((await readFile(new URL(name, root))).length, name);
   }
@@ -44,7 +47,7 @@ test('export keeps only package inputs, preserves bytes and refuses to overwrite
     const name = dest.slice(target.length+1);
     assert.deepEqual(await readFile(dest), await readFile(new URL(name, root)));
   }
-  for (const path of [manifest.runtime.path, manifest.agents[0].path, manifest.settings, ...manifest.ui.components.map(c=>c.path)]) {
+  for (const path of [manifest.runtime.path, manifest.agents[0].path, manifest.pages.settings, ...manifest.ui.components.map(c=>c.path)]) {
     assert.deepEqual(await readFile(join(target, path)), await readFile(new URL(path, root)));
   }
   assert.notEqual(run().status, 0);
