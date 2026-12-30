@@ -1,5 +1,5 @@
 import React, {useLayoutEffect, useRef, useState} from 'react';
-import {useSRAgent, useSRCommand, useSRLocale, useSRPlugin, useSRSession, useSRUI} from '@sillyrealms/sdk';
+import {useSRAgentAPI, useSRSessionEvents, useSRRunAPI, useSRComposer, useSRCommand, useSRLocale, useSRPlugin, useSRSession, useSRUI} from '@sillyrealms/sdk';
 import messages from '../messages.json';
 import promptParts from './promptParts';
 import manualSuggestions from './manualSuggestions.js';
@@ -104,7 +104,7 @@ const styles = `
 
 export default function ActionSuggestions() {
   const session = useSRSession(), {pluginData} = useSRPlugin();
-  const agent = useSRAgent();
+  const agent = useSRAgentAPI(), runs = useSRRunAPI(), events = useSRSessionEvents(), composer = useSRComposer();
   const ui = useSRUI();
   const source = generation.source(session);
   const copy = messages[useSRLocale()];
@@ -123,7 +123,7 @@ export default function ActionSuggestions() {
   useLayoutEffect(() => {
     const restore = new AbortController();
     function reset() {
-      storage.current = source ? manualSuggestions(session.runData, session.latestRunId, session.runtimeConfig, generation.suggestionItems) : null;
+      storage.current = source ? manualSuggestions(runs, session.thread.latestRunId, session.runtimeConfig, generation.suggestionItems) : null;
       const prior = active.current;
       active.current = null;
       shown.current = null;
@@ -139,9 +139,9 @@ export default function ActionSuggestions() {
       setItems(record.items);
       setError(record.error ?? null);
     });
-    const off = session.events.subscribe(['run.created','run.stopped','run.deleted'], event => {
+    const off = events.subscribe(['run.created','run.stopped','run.deleted'], event => {
       if ('threadId' in event.data && event.data.threadId !== 'main') return;
-      if (event.event === 'run.stopped' && event.data.runId !== session.latestRunId) return;
+      if (event.event === 'run.stopped' && event.data.runId !== session.thread.latestRunId) return;
       restore.abort();
       reset();
     });
@@ -153,8 +153,8 @@ export default function ActionSuggestions() {
       active.current = null;
       shown.current = null;
     };
-  }, [source, session.events, retry]);
-  const disabledReason = session.status !== 'idle' || !session.latestRunId
+  }, [source, events, runs, retry]);
+  const disabledReason = session.thread.status !== 'idle' || !session.thread.latestRunId
     ? {default:'等待剧情就绪',translations:{en:'Wait for the story',ja:'物語の準備中'}}
     : source ? undefined : {default:'请先选择预设和文本模型',translations:{en:'Select a preset and text model',ja:'プリセットとテキストモデルを選択してください'}};
   useSRCommand({
@@ -164,19 +164,19 @@ export default function ActionSuggestions() {
     placeholder:{default:'输入额外要求（可选）',translations:{en:'Optional instructions',ja:'追加の条件（任意）'}},
     color:'#0F766E',
     disabledReason,
-    execute({rawArgs, signal, agent, session}) {
+    execute({rawArgs, signal}) {
       ui.reveal('suggestions');
-      return generate(rawArgs, session, agent, signal);
+      return generate(rawArgs, signal);
     },
   });
-  async function generate(rawArgs:string, current:typeof session, requestAgent:typeof agent, signal?:AbortSignal) {
+  async function generate(rawArgs:string, signal?:AbortSignal) {
     const agentId = 'sillyrealms/action-suggestions#suggestions';
     const target = storage.current;
-    if (!target || !source || generation.source(current) !== source || active.current || sendLock.current) return;
+    if (!target || !source || active.current || sendLock.current) return;
     const request = new AbortController();
     active.current = request;
     const lifetime = signal ? AbortSignal.any([request.signal,signal]) : request.signal;
-    const valid = () => active.current === request && !lifetime.aborted && generation.source(current) === source;
+    const valid = () => active.current === request && !lifetime.aborted;
     setPending(true); setError(null);
     try {
       const record = await target.read(lifetime);
@@ -192,7 +192,7 @@ export default function ActionSuggestions() {
         input += text;
       }
       if (!input.trim()) throw Error(currentCopy.current.emptyPrompt);
-      const result = await generation.generate(requestAgent, agentId, input, lifetime);
+      const result = await generation.generate(agent, agentId, input, lifetime);
       if (!valid()) return;
       if (result === null) throw Error(currentCopy.current.incomplete);
       const suggestions = generation.suggestions(result,currentCopy.current.invalidResult);
@@ -217,7 +217,7 @@ export default function ActionSuggestions() {
     return source && shown.current === source && !sendLock.current && !active.current;
   }
   async function send(text:string) {
-    const agentId = session.effectiveAgentId;
+    const agentId = session.runtimeConfig.agentId;
     if (!agentId || !available()) return;
     sendLock.current=true; setSending(true); setError(null);
     function accepted() {
@@ -252,7 +252,7 @@ export default function ActionSuggestions() {
           </h2>
           <button type="button" className="suggestion-refresh" title={copy.refresh}
             aria-label={pending ? copy.generating : copy.refresh} disabled={pending || sending || !source}
-            onClick={()=>{if (available()) void generate(lastArgs.current,session,agent);}}>
+            onClick={()=>{if (available()) void generate(lastArgs.current);}}>
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <path d="M20 10a8.2 8.2 0 0 0-14-4L3.5 9m0-5v5h5M4 14a8.2 8.2 0 0 0 14 4l2.5-3m0 5v-5h-5"/>
             </svg>
@@ -262,12 +262,12 @@ export default function ActionSuggestions() {
           <button type="button" className="suggestion-text" disabled={pending || sending} onClick={async()=>{
             if (!available()) return;
             setError(null);
-            const result=await session.setDraft(text);
+            const result=await composer.setDraft(text);
             if (shown.current !== source) return;
             if (!result.ok) setError(result.reason==='draft_too_long' ? 'tooLong' : 'closed');
           }}>{text}</button>
           <button type="button" className="suggestion-send" title={copy.send} aria-label={copy.sendItem+text}
-            disabled={pending || sending || session.status!=='idle'} onClick={()=>void send(text)}>
+            disabled={pending || sending || session.thread.status!=='idle'} onClick={()=>void send(text)}>
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
           </button>
         </li>)}</ul>

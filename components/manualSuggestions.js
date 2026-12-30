@@ -1,5 +1,5 @@
 // One instance per bound session, main Run and generation configuration.
-export default function manualSuggestions(runData, runId, config, normalize) {
+export default function manualSuggestions(runs, runId, config, normalize) {
   const address = {threadId:'main', runId, key:'actionSuggestions'};
   const {agentId, apiModelConfigId, thinkingLevel = null} = config;
   const origin = {schemaVersion:2, agentId, apiModelConfigId, thinkingLevel};
@@ -21,7 +21,7 @@ export default function manualSuggestions(runData, runId, config, normalize) {
   // Restore and a command started during restore must share the same version.
   function read(signal) {
     if (!baseline) {
-      baseline = runData.get(address,{signal}).then(decode).catch(() => {
+      baseline = runs.getData(address,{signal}).then(decode).catch(() => {
         baseline = undefined;
         return {items:[], error:'readFailed'};
       });
@@ -33,7 +33,7 @@ export default function manualSuggestions(runData, runId, config, normalize) {
     const value = {...origin, items};
     baseline = undefined;
     try {
-      const row = await runData.set({...address, value, version},{signal});
+      const row = await runs.setData({...address, value, version},{signal});
       const result = decode(row);
       baseline = Promise.resolve(result);
       return result;

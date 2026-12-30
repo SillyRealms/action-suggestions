@@ -4,7 +4,7 @@ SillyRealms 插件 `sillyrealms/action-suggestions`。手动提交 `/suggest` �
 
 ## 从 GitHub 安装
 
-要求 SR 支持插件协议 `0.3`、Agent Definition `1.1` 和 `useSRUI().reveal`。使用旧协议 `0.2` 的 SR 请安装 [v0.0.5](https://github.com/SillyRealms/action-suggestions/releases/tag/v0.0.5)。在支持 GitHub 安装的 SR 中打开「插件」→「安装插件」，粘贴以下仓库地址，核对来源、版本和风险提示后确认安装。
+v0.0.7 需要前端 SDK 0.4.0 和 Frame 13。使用前端 SDK 0.3 的 SR 请安装 [v0.0.6](https://github.com/SillyRealms/action-suggestions/releases/tag/v0.0.6)。要求 SR 支持插件协议 `0.3`、Agent Definition `1.1` 和 `useSRUI().reveal`。使用旧协议 `0.2` 的 SR 请安装 [v0.0.5](https://github.com/SillyRealms/action-suggestions/releases/tag/v0.0.5)。在支持 GitHub 安装的 SR 中打开「插件」→「安装插件」，粘贴以下仓库地址，核对来源、版本和风险提示后确认安装。
 
 ```text
 https://github.com/SillyRealms/action-suggestions

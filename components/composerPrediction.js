@@ -1,4 +1,4 @@
-export default function composerPrediction({sessionId, events, runData, readSettings, validate, offer}) {
+export default function composerPrediction({sessionId, events, runs, readSettings, validate, offer}) {
   const provider = {providerType:'plugin', providerId:'sillyrealms/action-suggestions'};
   const event = 'prediction.ready';
   let current, withdraw, pending;
@@ -31,7 +31,7 @@ export default function composerPrediction({sessionId, events, runData, readSett
   async function restore(runId, signal) {
     const settings = await readSettings();
     if (signal.aborted || settings?.value?.enabled !== true) return;
-    const row = await runData.get({threadId:'main', runId, key:'composerPrediction'}, {signal});
+    const row = await runs.getData({threadId:'main', runId, key:'composerPrediction'}, {signal});
     if (signal.aborted) return;
     const value = row?.value;
     if (value?.schemaVersion !== 1 || value.status !== 'ready' ||

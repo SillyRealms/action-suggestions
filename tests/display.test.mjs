@@ -18,7 +18,7 @@ function view(state) {
         listeners.add(listener);
         return () => listeners.delete(listener);
       }},
-      runData:{async get(query, {signal}) {
+      runs:{async getData(query, {signal}) {
         assert.equal(listeners.size,2);
         reads.push({query,signal});
         return state.row;

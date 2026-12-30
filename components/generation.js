@@ -1,8 +1,8 @@
 // A change of narrative target also invalidates pending suggestions and their send action.
 function source(session) {
   const config = session?.runtimeConfig;
-  if (session?.status !== 'idle' || !session.latestRunId || !session.effectiveAgentId || !config.apiModelConfigId) return null;
-  return JSON.stringify([session.latestRunId, session.effectiveAgentId, config.apiModelConfigId, config.thinkingLevel]);
+  if (session?.thread.status !== 'idle' || !session.thread.latestRunId || !config.agentId || !config.apiModelConfigId) return null;
+  return JSON.stringify([session.thread.latestRunId, config.agentId, config.apiModelConfigId, config.thinkingLevel]);
 }
 
 async function generate(agent, agentId, input, signal) {

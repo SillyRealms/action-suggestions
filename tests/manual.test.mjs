@@ -34,8 +34,8 @@ test('manual suggestions restore the winning version without retrying the write'
   const address = {threadId:'main', runId:'r1', key:'actionSuggestions'};
   let row = null, writes = 0;
   const data = {
-    async get(key) { assert.deepEqual(key, address); return row; },
-    async set(query) {
+    async getData(key) { assert.deepEqual(key, address); return row; },
+    async setData(query) {
       writes++;
       assert.deepEqual(query, {...address, version:0, value:{schemaVersion:2,...config,items:['A']}});
       row = {version:1, value:{...query.value, items:['B']}};
@@ -52,16 +52,16 @@ test('manual suggestions restore the winning version without retrying the write'
 });
 
 test('generation keys follow the target run, narrative selection and model but ignore display settings', async () => {
-  const session = {status:'idle', latestRunId:'r1', effectiveAgentId:'a', runtimeConfig:config};
+  const session = {thread:{status:'idle', latestRunId:'r1'}, runtimeConfig:config};
   const key = generation.source(session);
   assert.ok(key);
   assert.equal(generation.source({...session, runtimeConfig:{...config, fontSize:20}}),key);
-  for (const patch of [{latestRunId:'r2'}, {effectiveAgentId:'b'}, {runtimeConfig:{...config,apiModelConfigId:'m2'}},
+  for (const patch of [{thread:{...session.thread,latestRunId:'r2'}}, {runtimeConfig:{...config,agentId:'b'}}, {runtimeConfig:{...config,apiModelConfigId:'m2'}},
     {runtimeConfig:{...config,thinkingLevel:'medium'}}])
     assert.notEqual(generation.source({...session,...patch}), key);
-  assert.equal(generation.source({...session,effectiveAgentId:null}),null);
+  assert.equal(generation.source({...session,runtimeConfig:{...config,agentId:null}}),null);
   const stale = {schemaVersion:1,...config,items:['旧建议']};
-  const data = {async get(){return {version:4,value:stale};}};
+  const data = {async getData(){return {version:4,value:stale};}};
   const read = () => manual(data,'r1',config,generation.suggestionItems).read(new AbortController().signal);
   assert.deepEqual(await read(),{version:4,items:[]});
   stale.schemaVersion=2;
