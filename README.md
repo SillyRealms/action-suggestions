@@ -4,7 +4,7 @@ SillyRealms 插件 `sillyrealms/action-suggestions`。手动提交 `/suggest` �
 
 ## 从 GitHub 安装
 
-v0.0.10 使用插件清单协议 0.4、前端 SDK 0.6.0、Frame 16 和 Agent Definition 1.1。设置入口通过 `pages.settings` 声明，默认不固定。可在插件管理中固定到导航栏。使用 Frame 15 的 SR 请安装 [v0.0.9](https://github.com/SillyRealms/action-suggestions/releases/tag/v0.0.9)。使用 Frame 14 的 SR 请安装 [v0.0.8](https://github.com/SillyRealms/action-suggestions/releases/tag/v0.0.8)。在支持 GitHub 安装的 SR 中打开「插件」→「安装插件」，粘贴以下仓库地址，核对来源、版本和风险提示后确认安装。
+v0.0.10 使用插件清单协议 0.4、前端 SDK 0.6.0、Frame 16 和 Agent Definition 1.1。启用后从「插件 → 行动建议 → 插件设置」进入。当前插件仅声明 `pages.settings`，没有可固定到导航栏的主页。使用 Frame 15 的 SR 请安装 [v0.0.9](https://github.com/SillyRealms/action-suggestions/releases/tag/v0.0.9)。使用 Frame 14 的 SR 请安装 [v0.0.8](https://github.com/SillyRealms/action-suggestions/releases/tag/v0.0.8)。在支持 GitHub 安装的 SR 中打开「插件」→「安装插件」，粘贴以下仓库地址，核对来源、版本和风险提示后确认安装。
 
 ```text
 https://github.com/SillyRealms/action-suggestions
@@ -26,7 +26,7 @@ node --test tests/*.test.mjs
 
 ## 发布与离线安装
 
-更新 `manifest.json` 的 `version`，将通过测试的提交标记为 `v<version>` 并创建正式 GitHub Release。SR 根据标签定位提交，读取根清单和源码归档。`.gitattributes` 排除开发文件并保留第三方许可。
+更新 `manifest.json` 的 `version`，将通过测试的提交标记为 `v<version>`。从该标签生成 `sillyrealms--action-suggestions-<version>.zip`，上传至 GitHub Release 草稿。确认 GitHub 报告的 SHA256 与本地一致后再发布正式版。SR 在线安装读取这一附件。`.gitattributes` 排除开发文件并保留第三方许可。
 
 执行 `git archive --format=zip -o action-suggestions.zip HEAD` 可生成离线包。要检查打包内容，可用 `node tools/export.mjs <新目录>` 导出运行文件与许可。通过 ZIP 安装的插件标为「本地」，需手动更新。
 
