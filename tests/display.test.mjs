@@ -57,13 +57,13 @@ test('unmount, config changes and new runs invalidate a slow read; reconnect onl
 test('a completion arriving before idle stays hidden until idle and a new run revokes it',async()=>{
   const state=fixture(),page=view(state);
   page.emit('run.created',{runId:'r2'});
-  page.emit('run.completed',{runId:'r2'});
+  page.emit('run.settled',{runId:'r2'});
   await setImmediate();
   assert.equal(page.text,undefined);
   page.update('r2','idle');
   assert.equal(page.text,ready().value.text);
   page.update('r3','generating');
-  page.emit('run.completed',{runId:'r2'});
+  page.emit('run.settled',{runId:'r2'});
   page.update('r3','idle');
   await setImmediate();
   assert.equal(page.text,undefined);

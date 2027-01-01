@@ -97,13 +97,13 @@ export default function composerPrediction({sessionId, events, runs, agent, defa
     }).catch(() => { /* An optional hint must never block the composer or retry a paid request. */ });
   }
 
-  const off = events.subscribe(['run.created','run.completed','run.deleted'], ({provider, event, data}) => {
+  const off = events.subscribe(['run.created','run.settled','run.deleted'], ({provider, event, data}) => {
     if (provider !== null || data.sessionId !== sessionId || data.threadId !== 'main') return;
     if (event === 'run.created' && data.runId !== current?.runId) {
       idle = false;
       select(data.runId);
     }
-    if (event === 'run.completed' && data.runId === current?.runId) load(true);
+    if (event === 'run.settled' && data.status === 'completed' && data.runId === current?.runId) load(true);
     if (event === 'run.deleted') {
       if (current?.runId === data.deletedRunId) {
         idle = false;

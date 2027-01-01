@@ -4,7 +4,7 @@ SillyRealms 插件 `sillyrealms/action-suggestions`。手动提交 `/suggest` �
 
 ## 从 GitHub 安装
 
-v0.0.9 使用插件清单协议 0.4、前端 SDK 0.5.0、Frame 15 和 Agent Definition 1.1。设置入口通过 `pages.settings` 声明，默认不固定。可在插件管理中固定到导航栏。使用 Frame 14 的 SR 请安装 [v0.0.8](https://github.com/SillyRealms/action-suggestions/releases/tag/v0.0.8)。在支持 GitHub 安装的 SR 中打开「插件」→「安装插件」，粘贴以下仓库地址，核对来源、版本和风险提示后确认安装。
+v0.0.10 使用插件清单协议 0.4、前端 SDK 0.6.0、Frame 16 和 Agent Definition 1.1。设置入口通过 `pages.settings` 声明，默认不固定。可在插件管理中固定到导航栏。使用 Frame 15 的 SR 请安装 [v0.0.9](https://github.com/SillyRealms/action-suggestions/releases/tag/v0.0.9)。使用 Frame 14 的 SR 请安装 [v0.0.8](https://github.com/SillyRealms/action-suggestions/releases/tag/v0.0.8)。在支持 GitHub 安装的 SR 中打开「插件」→「安装插件」，粘贴以下仓库地址，核对来源、版本和风险提示后确认安装。
 
 ```text
 https://github.com/SillyRealms/action-suggestions
@@ -14,7 +14,7 @@ https://github.com/SillyRealms/action-suggestions
 
 手动生成建议时，包内 `sillyrealms/action-suggestions#suggestions` 读取主线对话，不装载世界能力或其他插件。上下文上限为 32768 Token，输出上限为 512 Token。它不会安装到用户预设库。点击发送会使用输入框当前选中的叙事预设。切换预设、模型、思考等级或主线轮次后，过期建议不再展示。
 
-输入预测监听主线程的 `run.completed`，通过 `agent.execute()` 调用独立的 `sillyrealms/action-suggestions#prediction`。两份预设均按当前主线历史构建临时上下文，不创建新轮次，不加载世界能力、其他插件或彼此的提示词。打开多个窗口时，只有成功创建本轮预测记录的页面发起请求。其他页面限时读取结果。模型截断、预测格式错误或配置改变时放弃本次预测，不自动重试。
+输入预测监听主线程的 `run.settled`，仅当 `status` 为 `completed` 时通过 `agent.execute()` 调用独立的 `sillyrealms/action-suggestions#prediction`。两份预设均按当前主线历史构建临时上下文，不创建新轮次，不加载世界能力、其他插件或彼此的提示词。打开多个窗口时，只有成功创建本轮预测记录的页面发起请求。其他页面限时读取结果。模型截断、预测格式错误或配置改变时放弃本次预测，不自动重试。
 
 ## 开发与测试
 

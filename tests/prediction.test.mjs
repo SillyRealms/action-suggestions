@@ -9,9 +9,12 @@ test('executes the single-line preset only after a real main-thread completion a
     if (prompt) state.settings.value.prompt = prompt;
     const page = view(state);
     await setImmediate();
-    for (const data of [{threadId:'other'},{runId:'r2'},{sessionId:'elsewhere'}]) page.emit('run.completed',data);
-    page.emit('run.completed',{}, {providerType:'plugin',providerId:'other/test'});
-    page.emit('run.stopped');
+    for (const data of [{threadId:'other'},{runId:'r2'},{sessionId:'elsewhere'}]) page.emit('run.settled',data);
+    page.emit('run.settled',{}, {providerType:'plugin',providerId:'other/test'});
+    for (const stopReason of ['cancelled','length','MODEL_FAILED']) {
+      page.emit('run.settled',{status:'stopped',stopReason});
+    }
+    page.emit('agent.finished',{mode:'execute',status:'completed'});
     await setImmediate();
     assert.equal(state.calls.length,0);
     page.emit();

@@ -139,9 +139,9 @@ export default function ActionSuggestions() {
       setItems(record.items);
       setError(record.error ?? null);
     });
-    const off = events.subscribe(['run.created','run.stopped','run.deleted'], event => {
+    const off = events.subscribe(['run.created','run.settled','run.deleted'], event => {
       if ('threadId' in event.data && event.data.threadId !== 'main') return;
-      if (event.event === 'run.stopped' && event.data.runId !== session.thread.latestRunId) return;
+      if (event.event === 'run.settled' && (event.data.status !== 'stopped' || event.data.runId !== session.thread.latestRunId)) return;
       restore.abort();
       reset();
     });

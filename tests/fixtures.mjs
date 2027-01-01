@@ -37,7 +37,7 @@ export function view(state, runId = 'r1') {
   const controller = watch({
     sessionId:'s1', validate, defaultPrompt:defaults.predictionPrompt,
     events:{subscribe(filter, fn) {
-      assert.deepEqual(filter,['run.created','run.completed','run.deleted']);
+      assert.deepEqual(filter,['run.created','run.settled','run.deleted']);
       listeners.add(fn);
       return () => listeners.delete(fn);
     }},
@@ -76,7 +76,8 @@ export function view(state, runId = 'r1') {
   });
   controller.update(runId,'idle');
   return {...controller,listeners,get text(){return text;},
-    emit(event='run.completed', data={}, provider=null) {
-      for (const fn of listeners) fn({event,provider,data:{sessionId:'s1',threadId:'main',runId,...data}});
+    emit(event='run.settled', data={}, provider=null) {
+      for (const fn of listeners) fn({event,provider,data:{sessionId:'s1',threadId:'main',runId,
+        ...event==='run.settled'&&{status:'completed',stopReason:null},...data}});
     }};
 }

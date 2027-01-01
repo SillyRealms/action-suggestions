@@ -15,7 +15,7 @@ test('the release manifest points at runnable entries and translated resources',
   assert.equal(manifest.license, 'Apache-2.0');
   assert.equal(manifest.minHostVersion, '0.1.0');
   assert.equal(Object.hasOwn(manifest, 'source'), false);
-  assert.equal(manifest.version,'0.0.9');
+  assert.equal(manifest.version,'0.0.10');
   assert.equal(Object.hasOwn(manifest,'runtime'),false);
   assert.deepEqual(manifest.agents,['suggestions','prediction'].map(id=>({id,path:'agents/'+id+'.json',install:false})));
   for(const {id,path} of manifest.agents){
