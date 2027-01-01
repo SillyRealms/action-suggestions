@@ -1,6 +1,7 @@
+import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {stripTypeScriptTypes} from 'node:module';
-import {runInNewContext,runInThisContext} from 'node:vm';
+import {runInThisContext} from 'node:vm';
 
 export const root = new URL('../', import.meta.url);
 export const read = file => readFile(new URL(file, root), 'utf8');
@@ -16,53 +17,66 @@ export async function component(name) {
   return runInThisContext('(() => { "use strict";\n' + body + '\n})()', {filename:name});
 }
 
-export async function loadHook() {
-  const source = await read(manifest.runtime.path);
-  const entry = runInNewContext('"use strict";(\n' + source + '\n)');
-  return entry.hooks['runCompleted'];
-}
+const watch = await component('composerPrediction');
+const validate = await component('predictionText');
 
-export const input = {mode:'run', threadId:'main', sessionId:'s1', runId:'r1', agentId:'story',
-  executionId:'e1', timestamp:100, userText:'坐下', assistantText:'茶已沏好。'};
 export function ready(text = '我端起茶杯。') {
-  return {version:1, value:{schemaVersion:1, status:'ready', text, settingsId:'pref', settingsVersion:3}};
+  return {version:2, value:{schemaVersion:2, status:'ready', text, settingsId:'pref', settingsVersion:3}};
 }
 
 export function fixture() {
-  const state = {
+  return {
     settings:{id:'pref', version:3, value:{enabled:true}},
-    row:null, calls:[], writes:[], events:[], order:[], lookups:[],
+    rows:new Map(), calls:[], writes:[], reads:[], offers:[],
   };
-  const controller = new AbortController();
-  const ctx = {
-    sessionId:input.sessionId, signal:controller.signal,
-    pluginData:{async get(address) {
-      state.lookups.push(structuredClone(address));
-      return structuredClone(state.settings);
+}
+
+export function view(state, runId = 'r1') {
+  const listeners = new Set();
+  let text;
+  const controller = watch({
+    sessionId:'s1', validate, defaultPrompt:defaults.predictionPrompt,
+    events:{subscribe(filter, fn) {
+      assert.deepEqual(filter,['run.created','run.completed','run.deleted']);
+      listeners.add(fn);
+      return () => listeners.delete(fn);
     }},
-    runData:{
-      async get(address) {
-        state.lookups.push(structuredClone(address));
-        return structuredClone(state.row);
+    readSettings:async () => structuredClone(state.settings),
+    runs:{
+      async getData(query, {signal}) {
+        state.reads.push({query,signal});
+        signal.throwIfAborted();
+        return state.rows.get(query.runId) ?? null;
       },
-      async set(query) {
+      async setData(query, {signal}) {
+        signal.throwIfAborted();
+        const {threadId,runId,key,version,value} = query;
+        assert.equal(threadId,'main');
+        assert.equal(key,'composerPrediction');
+        assert.ok(runId);
+        if ((state.rows.get(runId)?.version ?? 0) !== version) throw Error('VERSION_CONFLICT');
+        if (state.writeError === version) throw Error('RUN_NOT_FOUND');
         state.writes.push(structuredClone(query));
-        if (state.writeError) throw Error('VERSION_CONFLICT');
-        state.row = {version:1, value:structuredClone(query.value)};
-        state.order.push('commit');
-        return state.row;
+        const row = {version:version+1, value:structuredClone(value)};
+        state.rows.set(runId, row);
+        if (state.lostReceipt === version) throw Error('DISCONNECTED');
+        return row;
       },
     },
-    agent:{async complete(request) {
-      state.calls.push(structuredClone(request));
+    agent:{async execute(request, {signal}) {
+      state.calls.push({request,signal});
       if (state.modelError) throw Error(state.modelError);
-      return {finishReason:'stop', text:await (state.reply ?? '我端起茶杯。')};
+      return {finishReason:state.finishReason ?? 'stop', text:await (state.reply ?? ready().value.text)};
     }},
-    events:{async emit(event) {
-      state.order.push('notify');
-      state.events.push(structuredClone(event));
-      if (state.notifyError) throw Error('DELIVERY_FAILED');
-    }},
-  };
-  return {state, ctx, controller};
+    offer(candidate) {
+      state.offers.push(candidate);
+      text = candidate;
+      return () => { text = undefined; };
+    },
+  });
+  controller.update(runId,'idle');
+  return {...controller,listeners,get text(){return text;},
+    emit(event='run.completed', data={}, provider=null) {
+      for (const fn of listeners) fn({event,provider,data:{sessionId:'s1',threadId:'main',runId,...data}});
+    }};
 }

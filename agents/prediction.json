@@ -1,0 +1,18 @@
+{
+  "specVersion": "1.1",
+  "id": "prediction",
+  "name": "输入预测",
+  "useWorld": false,
+  "plugins": [],
+  "instructions": [
+    {
+      "id": "main",
+      "content": "Use the preceding dialogue as context. Follow the final request to predict one next player action. Reply with a single line of plain text.",
+      "enabled": true
+    }
+  ],
+  "context": {
+    "maxContextTokens": 32768,
+    "maxOutputTokens": 512
+  }
+}

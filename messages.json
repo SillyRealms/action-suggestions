@@ -31,7 +31,7 @@
     "auto": "输入预测",
     "manualUsage": "在输入框选择 /suggest，可附加要求。生成或刷新建议会使用当前预设和模型，额外消耗用量，生成时不调用工具。点选正文可填入草稿，点击箭头按会话配置正式发送。",
     "enable": "开启输入预测",
-    "autoUsage": "开启后，每轮主线剧情完成时最多额外调用一次模型。关闭组件或离开页面后仍可能计费。要停止后续预测，请关闭此开关。",
+    "autoUsage": "开启后，会话中的每轮主线剧情成功结束时，最多发起一次预测。预测和长对话压缩可能产生费用。离开页面会取消进行中的预测，已产生的费用无法撤回。关闭此开关可停止后续预测。",
     "how": {
       "before": "点击空输入框，",
       "press": "按 ",
@@ -86,7 +86,7 @@
     "auto": "Composer Predictions",
     "manualUsage": "Choose /suggest and add optional instructions. Generating suggestions uses the session preset and additional model tokens, with tools disabled. Click a suggestion to fill the draft or its arrow to send a normal turn.",
     "enable": "Enable Composer Predictions",
-    "autoUsage": "When enabled, each completed main turn may use one additional model request, even with the component hidden or the page closed. Turn this setting off to stop future predictions.",
+    "autoUsage": "While this session is open, a completed main turn can start one prediction. Predictions and long-history summarization may incur charges. Leaving cancels pending predictions but cannot reverse charges already incurred. Turn this setting off to stop future predictions.",
     "how": {
       "before": "Focus the empty input and ",
       "press": "press ",
@@ -141,7 +141,7 @@
     "auto": "入力予測",
     "manualUsage": "入力欄で /suggest を選び、必要なら条件を加えます。候補の生成には現在のプリセットと追加のトークンを使います。ツールは呼び出しません。候補を押すと下書きに入り、矢印を押すと通常のメッセージとして送信されます。",
     "enable": "入力予測を有効にする",
-    "autoUsage": "有効にすると、メインの物語が1ターン終わるたびに、最大1回の追加のモデル呼び出しが発生します。非表示時やページを閉じた後も料金がかかる場合があります。今後の予測を停止するには、この設定をオフにしてください。",
+    "autoUsage": "有効にすると、セッションを開いている間、メインの物語が正常に終わるたびに最大1回予測します。予測や長い履歴の要約には料金がかかる場合があります。ページを離れると進行中の予測は中止されますが、発生済みの料金は戻りません。今後の予測を止めるには、この設定をオフにしてください。",
     "how": {
       "before": "空の入力欄を選び、",
       "press": "",

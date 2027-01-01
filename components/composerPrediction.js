@@ -1,7 +1,7 @@
-export default function composerPrediction({sessionId, events, runs, readSettings, validate, offer}) {
-  const provider = {providerType:'plugin', providerId:'sillyrealms/action-suggestions'};
-  const event = 'prediction.ready';
-  let current, withdraw, pending;
+// One listener per mounted session. Opening or returning to a turn only reads saved data.
+export default function composerPrediction({sessionId, events, runs, agent, defaultPrompt, readSettings, validate, offer}) {
+  const key = 'composerPrediction';
+  let current, withdraw;
   let idle = false;
 
   function hide() {
@@ -10,66 +10,106 @@ export default function composerPrediction({sessionId, events, runs, readSetting
   }
 
   function select(runId) {
-    pending?.abort();
-    pending = undefined;
+    current?.task?.abort();
     hide();
-    current = {runId, version:0, text:null};
+    current = {runId, started:false, text:null};
   }
 
-  function accept(version, raw) {
-    if (!Number.isSafeInteger(version) || version <= current.version) return;
-    const text = validate(raw);
-    if (!text) return;
-    pending?.abort();
-    hide();
-    current.version = version;
-    current.text = text;
-    if (idle) withdraw = offer(text);
+  function show() {
+    if (idle && current.text && !withdraw) withdraw = offer(current.text);
   }
 
-  // Only reconnecting, mounting or returning to a retained run needs storage.
-  async function restore(runId, signal) {
+  function delay(ms, signal) {
+    return new Promise(resolve => {
+      const timer = setTimeout(done, ms);
+      function done() {
+        clearTimeout(timer);
+        signal.removeEventListener('abort', done);
+        resolve();
+      }
+      signal.addEventListener('abort', done, {once:true});
+    });
+  }
+
+  async function prediction(address, generate, signal) {
     const settings = await readSettings();
     if (signal.aborted || settings?.value?.enabled !== true) return;
-    const row = await runs.getData({threadId:'main', runId, key:'composerPrediction'}, {signal});
+    const valid = async () => {
+      const latest = await readSettings();
+      return !signal.aborted && latest?.value?.enabled === true &&
+        latest.id === settings.id && latest.version === settings.version;
+    };
+    const origin = {schemaVersion:2, settingsId:settings.id, settingsVersion:settings.version};
+    const matches = value => value && Object.keys(origin).every(k => value[k] === origin[k]);
+    const read = () => runs.getData(address, {signal});
+    let row = await read();
     if (signal.aborted) return;
-    const value = row?.value;
-    if (value?.schemaVersion !== 1 || value.status !== 'ready' ||
-        value.settingsId !== settings.id || value.settingsVersion !== settings.version) return;
-    const latest = await readSettings();
-    if (signal.aborted || latest?.value?.enabled !== true ||
-        latest.id !== settings.id || latest.version !== settings.version) return;
-    accept(row.version, value.text);
+
+    if (generate && !row) {
+      const input = settings.value.prompt ?? defaultPrompt;
+      if (typeof input !== 'string' || !input.trim() || input.length > 100000) return;
+      // Only the page which creates version 1 may start a paid request.
+      const pending = {...origin, status:'requested', requestedAt:Date.now()};
+      let claim;
+      try {
+        claim = await runs.setData({...address, version:0, value:pending}, {signal});
+      } catch {
+        if (signal.aborted) return;
+        row = await read();
+      }
+      if (claim) {
+        if (signal.aborted || !await valid()) return;
+        const result = await agent.execute({
+          agentId:'sillyrealms/action-suggestions#prediction',
+          threadId:'main', input, tag:'composer-prediction',
+        }, {signal});
+        if (signal.aborted || result.finishReason !== 'stop') return;
+        const text = validate(result.text);
+        if (!text || !await valid()) return;
+        row = await runs.setData({...address, version:claim.version, value:{...origin, status:'ready', text}}, {signal});
+      }
+    }
+
+    // A second page may arrive during inference. Wait for the owner without retrying generation.
+    for (let i = 0; i < 18 && !signal.aborted && matches(row?.value) && row.value.status === 'requested'; i++) {
+      const age = Date.now() - row.value.requestedAt;
+      if (!Number.isFinite(age) || age < 0 || age > 120000) return;
+      await delay(Math.min(250 * 2**i, 8000), signal);
+      if (signal.aborted) return;
+      row = await read();
+    }
+    if (signal.aborted || !matches(row?.value) || row.value.status !== 'ready') return;
+    const text = validate(row.value.text);
+    if (text && await valid()) return text;
   }
 
-  function recover() {
-    if (!current.runId || current.version || pending) return;
-    pending = new AbortController();
-    void restore(current.runId, pending.signal).catch(() => { /* A missing hint never blocks editing. */ });
+  function load(generate) {
+    const turn = current;
+    if (!turn?.runId || turn.text || turn.started || (!generate && turn.task)) return;
+    turn.started = generate;
+    turn.task?.abort();
+    const task = turn.task = new AbortController();
+    const address = {threadId:'main', runId:turn.runId, key};
+    void prediction(address, generate, task.signal).then(text => {
+      if (!text || task.signal.aborted || current !== turn) return;
+      turn.text = text;
+      show();
+    }).catch(() => { /* An optional hint must never block the composer or retry a paid request. */ });
   }
 
-  const offReady = events.subscribe({provider, events:[event]}, notice => {
-    const {data} = notice;
-    if (notice.provider?.providerType !== provider.providerType || notice.provider.providerId !== provider.providerId ||
-        notice.event !== event || !current?.runId ||
-        data.sessionId !== sessionId || data.threadId !== 'main' || data.runId !== current.runId) return;
-    accept(data.payload?.version, data.payload?.text);
-  });
-
-  const offTurns = events.subscribe(['run.created','run.deleted'], notice => {
-    const {data} = notice;
-    if (notice.provider !== null || data.sessionId !== sessionId || data.threadId !== 'main') return;
-    if (notice.event === 'run.created' && data.runId !== current?.runId) {
-      // The result can arrive before React observes the new main run.
+  const off = events.subscribe(['run.created','run.completed','run.deleted'], ({provider, event, data}) => {
+    if (provider !== null || data.sessionId !== sessionId || data.threadId !== 'main') return;
+    if (event === 'run.created' && data.runId !== current?.runId) {
       idle = false;
       select(data.runId);
     }
-    if (notice.event === 'run.deleted') {
+    if (event === 'run.completed' && data.runId === current?.runId) load(true);
+    if (event === 'run.deleted') {
       if (current?.runId === data.deletedRunId) {
         idle = false;
         select(data.latestRunId);
       }
-      if (current?.runId === data.latestRunId) recover();
+      if (current?.runId === data.latestRunId) load(false);
     }
   });
 
@@ -77,15 +117,14 @@ export default function composerPrediction({sessionId, events, runs, readSetting
     const initial = !current;
     idle = status === 'idle';
     if (initial || current.runId !== runId) select(runId);
-    if (initial) recover();
+    if (initial && idle) load(false);
     if (!idle) hide();
-    else if (current.text && !withdraw) withdraw = offer(current.text);
+    else show();
   }
 
   function close() {
-    offReady();
-    offTurns();
-    pending?.abort();
+    off();
+    current?.task?.abort();
     hide();
   }
   return {update,close};

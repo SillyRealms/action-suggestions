@@ -2,20 +2,16 @@
   "specVersion": "0.4",
   "license": "Apache-2.0",
   "id": "sillyrealms/action-suggestions",
-  "version": "0.0.8",
+  "version": "0.0.9",
   "minHostVersion": "0.1.0",
   "locales": {"en": "locales/en.json", "ja": "locales/ja.json"},
   "name": "行动建议",
   "description": "用 /suggest 生成多条行动建议，或开启输入预测，在叙事结束后按 Tab 或空格键接收一条预测。",
   "pages": {"settings": "components/Setting.tsx"},
   "agents": [
-    {"id": "suggestions", "path": "agents/suggestions.json", "install": false}
+    {"id": "suggestions", "path": "agents/suggestions.json", "install": false},
+    {"id": "prediction", "path": "agents/prediction.json", "install": false}
   ],
-  "runtime": {
-    "entry": "quickjs",
-    "path": "runtime/main.js",
-    "hooks": ["runCompleted"]
-  },
   "ui": {
     "components": [
       {

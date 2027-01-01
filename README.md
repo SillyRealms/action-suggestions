@@ -1,10 +1,10 @@
 # 行动建议
 
-SillyRealms 插件 `sillyrealms/action-suggestions`。手动提交 `/suggest` 时展开叙事附属区并选中「行动建议」，随即生成多条候选行动。自动预测和读取已有建议不会展开附属区。打开插件设置中的输入预测后，主线成功结束时可生成一条预测，按 Tab 或空格接受。预测可能额外调用付费模型。关闭输入预测可停止后续生成，仅隐藏组件不会停止请求。
+SillyRealms 插件 `sillyrealms/action-suggestions`。手动提交 `/suggest` 时展开叙事附属区并选中「行动建议」，随即生成多条候选行动。自动预测和读取已有建议不会展开附属区。打开插件设置中的输入预测后，主线成功结束时可生成一条预测，按 Tab 或空格接受。预测可能额外调用付费模型。预测由正在会话中的输入预测组件发起，退出会话、删除目标轮次或开始下一轮会取消未完成的预测。返回会话只恢复已保存的预测。
 
 ## 从 GitHub 安装
 
-v0.0.8 需要插件清单协议 0.4、前端 SDK 0.4.0 和 Frame 14。设置入口通过 `pages.settings` 声明，默认不固定。可在插件管理中固定到导航栏，点击后直接打开插件设置。旧版 SR 使用 Frame 13 时请安装 [v0.0.7](https://github.com/SillyRealms/action-suggestions/releases/tag/v0.0.7)。使用前端 SDK 0.3 的 SR 请安装 [v0.0.6](https://github.com/SillyRealms/action-suggestions/releases/tag/v0.0.6)。要求 SR 支持 Agent Definition `1.1` 和 `useSRUI().reveal`。使用旧协议 `0.2` 的 SR 请安装 [v0.0.5](https://github.com/SillyRealms/action-suggestions/releases/tag/v0.0.5)。在支持 GitHub 安装的 SR 中打开「插件」→「安装插件」，粘贴以下仓库地址，核对来源、版本和风险提示后确认安装。
+v0.0.9 使用插件清单协议 0.4、前端 SDK 0.5.0、Frame 15 和 Agent Definition 1.1。设置入口通过 `pages.settings` 声明，默认不固定。可在插件管理中固定到导航栏。使用 Frame 14 的 SR 请安装 [v0.0.8](https://github.com/SillyRealms/action-suggestions/releases/tag/v0.0.8)。在支持 GitHub 安装的 SR 中打开「插件」→「安装插件」，粘贴以下仓库地址，核对来源、版本和风险提示后确认安装。
 
 ```text
 https://github.com/SillyRealms/action-suggestions
@@ -14,12 +14,13 @@ https://github.com/SillyRealms/action-suggestions
 
 手动生成建议时，包内 `sillyrealms/action-suggestions#suggestions` 读取主线对话，不装载世界能力或其他插件。上下文上限为 32768 Token，输出上限为 512 Token。它不会安装到用户预设库。点击发送会使用输入框当前选中的叙事预设。切换预设、模型、思考等级或主线轮次后，过期建议不再展示。
 
+输入预测监听主线程的 `run.completed`，通过 `agent.execute()` 调用独立的 `sillyrealms/action-suggestions#prediction`。两份预设均按当前主线历史构建临时上下文，不创建新轮次，不加载世界能力、其他插件或彼此的提示词。打开多个窗口时，只有成功创建本轮预测记录的页面发起请求。其他页面限时读取结果。模型截断、预测格式错误或配置改变时放弃本次预测，不自动重试。
+
 ## 开发与测试
 
-使用 Node.js 22.23.2 或更新版本，无需安装依赖。SR 在运行时提供 React 和 SDK。修改输入预测模板、默认提示词或校验逻辑后先执行 `node tools/prepare.mjs`，一并提交生成的 `runtime/main.js`。
+使用 Node.js 22.23.2 或更新版本，无需安装依赖。SR 在运行时提供 React 和 SDK。
 
 ```sh
-node tools/prepare.mjs --check
 node --test tests/*.test.mjs
 ```
 
